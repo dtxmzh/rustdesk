@@ -47,17 +47,38 @@ class CustomTouchGestureRecognizer extends ScaleGestureRecognizer {
       _debounceTimer?.cancel();
       if (d.pointerCount == 1 && _currentState != GestureState.oneFingerPan) {
         onOneFingerStartDebounce(d);
-      } else if (d.pointerCount == 2 &&
+      } else if (d.pointerCount == 4 &&
           _currentState != GestureState.twoFingerScale) {
+        // ysk custom: canvas pan/zoom is driven by four fingers.
         onTwoFingerStartDebounce(d);
-      } else if (d.pointerCount == 3 &&
+      } else if (d.pointerCount == 2 &&
           _currentState != GestureState.threeFingerVerticalDrag) {
-        _currentState = GestureState.threeFingerVerticalDrag;
-        if (onThreeFingerVerticalDragStart != null) {
-          onThreeFingerVerticalDragStart!(
-              DragStartDetails(globalPosition: d.localFocalPoint));
+        // ysk custom: mouse wheel scroll is driven by two fingers; three
+        // fingers are intentionally left untouched, so OS-level three-finger
+        // gestures (e.g. HyperOS 3-finger screenshot) can pass through.
+        if (isSpecialHoldDragActive && _currentState == GestureState.none) {
+          // Virtual mouse: one finger holds a button, another finger pans.
+          onTwoFingerStartDebounce(d);
+        } else {
+          startThree(d) {
+            _currentState = GestureState.threeFingerVerticalDrag;
+            if (onThreeFingerVerticalDragStart != null) {
+              onThreeFingerVerticalDragStart!(
+                  DragStartDetails(globalPosition: d.localFocalPoint));
+            }
+            debugPrint("start twoFingerScroll");
+          }
+
+          if (_currentState == GestureState.none) {
+            startThree(d);
+          } else {
+            // Finger count changed (e.g. lifting two of four fingers):
+            // debounce to avoid accidental scroll.
+            _debounceTimer = Timer(Duration(milliseconds: 200), () {
+              startThree(d);
+            });
+          }
         }
-        debugPrint("start threeFingerScale");
       }
       if (_currentState != GestureState.none) {
         switch (_currentState) {
@@ -151,14 +172,16 @@ class CustomTouchGestureRecognizer extends ScaleGestureRecognizer {
       }
     }
 
-    if (_currentState == GestureState.threeFingerVerticalDrag) {
+    if (_currentState == GestureState.none ||
+        _currentState == GestureState.oneFingerPan) {
+      start(d);
+      debugPrint("start twoFingerScale");
+    } else {
+      // Entering canvas mode from another state (e.g. 2->4 fingers): debounce.
       _debounceTimer = Timer(Duration(milliseconds: 200), () {
         start(d);
         debugPrint("debounce start twoFingerScale");
       });
-    } else {
-      start(d);
-      debugPrint("start twoFingerScale");
     }
   }
 
