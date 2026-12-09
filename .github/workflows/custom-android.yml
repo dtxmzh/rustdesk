@@ -94,6 +94,19 @@ jobs:
           mkdir -p ../signed-apk
           mv build/app/outputs/flutter-apk/app-arm64-v8a-${{ inputs.reltype }}.apk ../signed-apk/rustdesk-ysk-gesture-arm64-${{ inputs.reltype }}.apk
 
+      - name: Report failure to issue
+        if: failure()
+        env:
+          GH_TOK: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_REPO: dtxmzh/rustdesk
+        run: |
+          V="${VCPKG_ROOT:-/opt/artifacts/vcpkg}"
+          find "$V" -name '*.log' -print0 2>/dev/null | xargs -0 -r -I{} sh -c 'echo "=== {} ==="; tail -n 30 "{}"' > /tmp/vcpkglogs.txt || true
+          echo "---- last build log lines ----" >> /tmp/vcpkglogs.txt
+          tail -c 50000 /tmp/vcpkglogs.txt > /tmp/body.txt
+          python3 -c "import json,urllib.request,os;b=open('/tmp/body.txt').read().strip() or '(no vcpkg logs)';d=json.dumps({'title':'ysk build failure log','body':'Run: '+os.environ['RUN_URL']+chr(10)+chr(10)+'```'+chr(10)+b[-40000:]+chr(10)+'```'}).encode();r=urllib.request.Request('https://api.github.com/repos/'+os.environ['GH_REPO']+'/issues',data=d,headers={'Authorization':'Bearer '+os.environ['GH_TOK'],'Content-Type':'application/json','User-Agent':'ci'});print('issue:',json.load(urllib.request.urlopen(r,timeout=30)).get('html_url'))"
+
       - name: Upload apk
         uses: actions/upload-artifact@v4
         with:
