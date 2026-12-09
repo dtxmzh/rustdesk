@@ -79,7 +79,14 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
           ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
-        run: ./flutter/ndk_arm64.sh
+        run: |
+          # drop the desktop-only hwcodec crate from this build: its
+          # bindgen-based build script chokes on the runner's host headers
+          # (bits/libc-header-start.h). Android falls back to software
+          # decoding, which is fine for a gesture-mod test build.
+          sed -i 's/--features flutter,hwcodec/--features flutter/' ./flutter/ndk_arm64.sh
+          grep -n features ./flutter/ndk_arm64.sh
+          ./flutter/ndk_arm64.sh
 
       - name: Prepare jniLibs
         env:
@@ -91,10 +98,6 @@ jobs:
 
       - name: Build apk
         run: |
-          # Android uses MediaCodec via the android-icu/mediacodec path; the
-          # desktop hwcodec crate only needs dlopen at runtime, so its
-          # bindgen-based build script is dropped from this build.
-          sed -i 's/--features flutter,hwcodec/--features flutter/' ./flutter/ndk_arm64.sh
           sed -i "s/org.gradle.jvmargs=-Xmx1024M/org.gradle.jvmargs=-Xmx2g/g" ./flutter/android/gradle.properties
           # use debug signing so the APK is installable without upstream keys
           sed -i "s/signingConfigs.release/signingConfigs.debug/g" ./flutter/android/app/build.gradle
