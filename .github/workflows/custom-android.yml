@@ -35,7 +35,7 @@ jobs:
           sudo apt-get install -y nasm autoconf automake libtool clang cmake pkg-config ninja-build
           # bindgen-based build scripts (kcp-sys etc.) on this image fail to
           # resolve the multiarch include dir; expose it at the plain path too
-          sudo bash -c 'cd /usr/include && ln -sf x86_64-linux-gnu/* .'
+          sudo bash -c 'cd /usr/include && for d in bits sys gnu; do ln -sfn x86_64-linux-gnu/$d $d; done'
           ls /usr/include/bits/libc-header-start.h
 
       - name: Install rust
