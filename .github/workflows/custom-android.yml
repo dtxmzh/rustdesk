@@ -4,6 +4,8 @@
 name: ysk-custom-android-arm64
 
 on:
+  push:
+    branches: [ysk-gesture]
   workflow_dispatch:
     inputs:
       reltype:
