@@ -23,6 +23,9 @@ env:
 
 jobs:
   build-rustdesk-android-arm64:
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -114,8 +117,6 @@ jobs:
       - name: Report failure to issue
         if: failure()
         continue-on-error: true
-        permissions:
-          issues: write
         env:
           GH_TOK: ${{ secrets.GITHUB_TOKEN }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
