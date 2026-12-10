@@ -22,15 +22,28 @@ env:
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
 
 jobs:
+  # flutter_rust_bridge generated files are NOT committed; upstream generates
+  # them in bridge.yml and every platform job downloads them as an artifact.
+  generate-bridge:
+    uses: ./.github/workflows/bridge.yml
+
   build-rustdesk-android-arm64:
+    needs: generate-bridge
     permissions:
       contents: read
       issues: write
     runs-on: ubuntu-24.04
+    env:
+      RELTYPE: ${{ github.event.inputs.reltype || 'release' }}
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      - name: Restore bridge files
+        uses: actions/download-artifact@v4
+        with:
+          name: bridge-artifact
 
       - name: Install build tools
         run: |
@@ -110,9 +123,9 @@ jobs:
           # use debug signing so the APK is installable without upstream keys
           sed -i "s/signingConfigs.release/signingConfigs.debug/g" ./flutter/android/app/build.gradle
           pushd flutter
-          flutter build apk "--${{ inputs.reltype }}" --target-platform android-arm64 --split-per-abi
+          flutter build apk "--${{ env.RELTYPE }}" --target-platform android-arm64 --split-per-abi
           mkdir -p ../signed-apk
-          mv build/app/outputs/flutter-apk/app-arm64-v8a-${{ inputs.reltype }}.apk ../signed-apk/rustdesk-ysk-gesture-arm64-${{ inputs.reltype }}.apk
+          mv build/app/outputs/flutter-apk/app-arm64-v8a-${{ env.RELTYPE }}.apk ../signed-apk/rustdesk-ysk-gesture-arm64-${{ env.RELTYPE }}.apk
 
       - name: Report failure to issue
         if: failure()

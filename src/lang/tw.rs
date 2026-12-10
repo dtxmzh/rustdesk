@@ -258,8 +258,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Three-Finger vertically", "三指垂直滑動"),
         ("Mouse Wheel", "滑鼠滾輪"),
         ("Two-Finger Move", "雙指移動"),
-        四指移動
-        四指捏合
+        ("Four-Finger Move", "四指移動"),
+        ("Four-Finger Pinch", "四指捏合"),
         ("Canvas Move", "移動畫布"),
         ("Pinch to Zoom", "雙指縮放"),
         ("Canvas Zoom", "縮放畫布"),
