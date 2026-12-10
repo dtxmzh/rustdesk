@@ -35,7 +35,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm autoconf automake libtool clang cmake pkg-config ninja-build
+          sudo apt-get install -y nasm autoconf automake libtool clang cmake pkg-config ninja-build gcc-multilib
           # bindgen-based build scripts (kcp-sys etc.) on this image fail to
           # resolve the multiarch include dir; expose it at the plain path too
           sudo bash -c 'cd /usr/include && for d in bits sys gnu; do ln -sfn x86_64-linux-gnu/$d $d; done'
