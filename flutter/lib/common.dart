@@ -34,6 +34,7 @@ import 'mobile/pages/file_manager_page.dart';
 import 'mobile/pages/remote_page.dart';
 import 'mobile/pages/view_camera_page.dart';
 import 'mobile/pages/terminal_page.dart';
+import 'mobile/pages/mobile_port_forward_page.dart';
 import 'desktop/pages/remote_page.dart' as desktop_remote;
 import 'desktop/pages/file_manager_page.dart' as desktop_file_manager;
 import 'desktop/pages/view_camera_page.dart' as desktop_view_camera;
@@ -2720,6 +2721,19 @@ connect(BuildContext context, String id,
         context,
         MaterialPageRoute(
           builder: (BuildContext context) => TerminalPage(
+            id: id,
+            loginMethod: loginMethod,
+            password: password,
+            isSharedPassword: isSharedPassword,
+            forceRelay: forceRelay,
+          ),
+        ),
+      );
+    } else if (isTcpTunneling) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (BuildContext context) => MobilePortForwardPage(
             id: id,
             loginMethod: loginMethod,
             password: password,

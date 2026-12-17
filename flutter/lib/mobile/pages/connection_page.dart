@@ -103,6 +103,12 @@ class _ConnectionPageState extends State<ConnectionPage> {
     connect(context, id);
   }
 
+  /// Connect over a TCP tunnel (RDP carried through RustDesk).
+  void onConnectTunnel() {
+    var id = _idController.id;
+    connect(context, id, isTcpTunneling: true);
+  }
+
   void onFocusChanged() {
     _idEmpty.value = _idEditingController.text.isEmpty;
     if (_idFocusNode.hasFocus) {
@@ -334,6 +340,16 @@ class _ConnectionPageState extends State<ConnectionPage> {
                         },
                         icon: Icon(Icons.clear, color: MyTheme.darkGray)),
                   )),
+              SizedBox(
+                width: 48,
+                height: 60,
+                child: IconButton(
+                  icon: const Icon(Icons.desktop_windows,
+                      color: MyTheme.darkGray, size: 32),
+                  onPressed: onConnectTunnel,
+                  tooltip: 'TCP Tunneling / RDP',
+                ),
+              ),
               SizedBox(
                 width: 60,
                 height: 60,
